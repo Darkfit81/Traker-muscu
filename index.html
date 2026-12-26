@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#090c12" />
+  <title>Upper/Lower Tracker Pro</title>
+  <style>
+    :root { --bg:#090c12; --card:#121722; --sub:#1a2130; --txt:#f1f5f9; --muted:#94a3b8; --acc:#2563eb; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--txt); padding:14px; }
+    .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+    button { background:var(--sub); color:var(--txt); border:1px solid #2b3548; border-radius:10px; padding:10px; font-weight:600; }
+    button.active { background:var(--acc); border-color:var(--acc); }
+    .card { background:var(--card); border:1px solid #1f293a; border-radius:14px; padding:14px; margin-bottom:12px; }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+    input { background:var(--sub); color:var(--txt); border:1px solid #334155; border-radius:8px; padding:8px; width:90px; }
+    .small { color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <h2>Upper/Lower Tracker</h2>
+  <div class="tabs" id="seanceTabs"></div>
+  <div id="workoutView"></div>
+
+  <div class="card">
+    <h3>Suivi du poids</h3>
+    <div class="row">
+      <input id="weightDate" type="date" style="width:auto" />
+      <input id="weightVal" type="number" step="0.1" placeholder="kg" />
+      <button onclick="addWeight()">Ajouter</button>
+    </div>
+    <div id="weightList" class="small" style="margin-top:10px"></div>
+  </div>
+
+  <script>
+    const KEY = "ul_tracker_v1";
+    const PROGRAM = {
+      "UPPER 1": [
+        { name:"Converging chest press", sets:3, kg:52, note:"4" },
+        { name:"Pec Fly", sets:2, kg:66, note:"4" },
+        { name:"Lat pull (paume vers moi)", sets:3, kg:73, note:"" },
+        { name:"Seated Row", sets:2, kg:59, note:"4-3haut" },
+        { name:"Shoulder Press", sets:2, kg:36, note:"6" },
+        { name:"Élévations Marteau", sets:3, kg:9, note:"" }
+      ],
+      "LOWER 1": [
+        { name:"Presse Inclinée", sets:3, kg:80, note:"" },
+        { name:"Leg Extension", sets:2, kg:66, note:"" },
+        { name:"Prone Leg Curl", sets:2, kg:32, note:"" },
+        { name:"Triceps Corde Poulie", sets:3, kg:36, note:"" },
+        { name:"Extension Triceps poulie basse", sets:2, kg:23, note:"7" },
+        { name:"Biceps Banc Incliné", sets:3, kg:14, note:"2" },
+        { name:"Curl poulie", sets:2, kg:45, note:"" }
+      ],
+      "UPPER 2": [
+        { name:"Banc incliné (contrôle)", sets:3, kg:22, note:"2" },
+        { name:"Pec fly", sets:2, kg:66, note:"4" },
+        { name:"Tirage vertical", sets:3, kg:59, note:"" },
+        { name:"Diverging seated row", sets:3, kg:45, note:"4,4" },
+        { name:"Reverse Pec Deck", sets:3, kg:39, note:"2" },
+        { name:"Élévation latérale", sets:3, kg:9, note:"" }
+      ],
+      "LOWER 2": [
+        { name:"Presse Inclinée", sets:3, kg:80, note:"" },
+        { name:"Leg Extension (Quadriceps)", sets:2, kg:66, note:"" },
+        { name:"Prone Leg Curl", sets:2, kg:36, note:"3,-1,4" },
+        { name:"Triceps poulie haute", sets:3, kg:36, note:"" },
+        { name:"Extension Triceps poulie basse", sets:2, kg:23, note:"7" },
+        { name:"Biceps Barre Poulie (DaD)", sets:3, kg:45, note:"" },
+        { name:"Curl poulie corde", sets:2, kg:45, note:"" }
+      ]
+    };
+
+    const state = JSON.parse(localStorage.getItem(KEY) || "null") || {
+      current:"UPPER 1",
+      notes: Object.fromEntries(Object.entries(PROGRAM).flatMap(([k,arr])=>arr.map(e=>[k+"|"+e.name, e.note]))),
+      history: {},
+      weights: [
+        { date:"2026-12-26", kg:68.1 }
+      ]
+    };
+
+    function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+    function renderTabs(){
+      const el = document.getElementById("seanceTabs");
+      el.innerHTML = Object.keys(PROGRAM).map(k =>
+        `<button class="${state.current===k?'active':''}" onclick="selectSeance('${k}')">${k}</button>`
+      ).join("");
+    }
+
+    function selectSeance(k){ state.current = k; save(); render(); }
+
+    function renderWorkout(){
+      const list = PROGRAM[state.current];
+      const hist = (state.history[state.current] || []).slice(-2).reverse();
+      document.getElementById("workoutView").innerHTML = list.map((ex, idx) => {
+        const key = state.current + "|" + ex.name;
+        const note = state.notes[key] ?? ex.note;
+        const lastTxt = hist.map(h => h.items[idx] ? `${h.date}: ${h.items[idx].kg}kg×${h.items[idx].reps}` : "").filter(Boolean).join(" | ");
+        const rows = Array.from({length:ex.sets}, (_,s) => `
+          <div class="row">
+            <span class="small">S${s+1}</span>
+            <input type="number" step="0.5" value="${ex.kg}" id="kg_${idx}_${s}" />
+            <span class="small">kg</span>
+            <input type="number" value="10" id="rep_${idx}_${s}" />
+            <span class="small">reps</span>
+          </div>`).join("");
+        return `<div class="card">
+          <strong>${idx+1}. ${ex.name}</strong>
+          <div class="row"><span class="small">Placement :</span><input style="width:120px" value="${note}" onchange="state.notes['${key}']=this.value;save()" /></div>
+          <div class="small" style="margin-top:6px">N-1 / N-2 : ${lastTxt || "Aucune"}</div>
+          ${rows}
+        </div>`;
+      }).join("") + `<button style="width:100%;margin-bottom:14px" class="active" onclick="saveSession()">Enregistrer la séance</button>`;
+    }
+
+    function saveSession(){
+      const list = PROGRAM[state.current];
+      const items = list.map((ex, idx) => ({
+        kg: Number(document.getElementById(`kg_${idx}_0`).value || ex.kg),
+        reps: Number(document.getElementById(`rep_${idx}_0`).value || 10)
+      }));
+      state.history[state.current] = state.history[state.current] || [];
+      state.history[state.current].push({ date: new Date().toISOString().slice(0,10), items });
+      save();
+      renderWorkout();
+    }
+
+    function addWeight(){
+      const date = document.getElementById("weightDate").value || new Date().toISOString().slice(0,10);
+      const kg = Number(document.getElementById("weightVal").value);
+      if(!kg) return;
+      state.weights.push({ date, kg });
+      save();
+      renderWeights();
+    }
+
+    function renderWeights(){
+      document.getElementById("weightList").innerHTML = state.weights.slice().reverse().map(w => `${w.date} : <strong>${w.kg} kg</strong>`).join("<br>");
+    }
+
+    function render(){ renderTabs(); renderWorkout(); renderWeights(); }
+    render();
+  </script>
+</body>
+</html>
