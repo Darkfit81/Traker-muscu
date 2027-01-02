@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_code = r'''<!DOCTYPE html>
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
@@ -55,7 +55,7 @@
       <div>
         <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
           <span>Upper/Lower</span>
-          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">Tracker V3</span>
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">Tracker V4</span>
         </h1>
         <p class="text-[11px] text-slate-400" id="header-date-sub">Suivi charges, reps &amp; poids quotidien</p>
       </div>
@@ -71,21 +71,41 @@
     <!-- ONGLET 1 : SÉANCES                                        -->
     <!-- ========================================================= -->
     <section id="tab-workout" class="space-y-4">
-      <!-- Sélecteur de séance -->
-      <div id="session-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      <!-- Sélecteur de séances + ajout d'une nouvelle séance -->
+      <div class="space-y-2">
+        <div id="session-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <button id="add-session-btn" type="button"
+          class="w-full py-2 rounded-xl border border-dashed border-[#2a3752] hover:border-blue-500/60 bg-[#0e131c] hover:bg-[#121722] text-[11px] font-bold text-blue-300 transition active:scale-[0.99]">
+          + Ajouter une nouvelle séance (ex: UPPER 3, PUSH, RAPPEL...)
+        </button>
+      </div>
 
       <!-- Carte résumé de la séance en cours -->
       <div class="bg-[#121722] border border-[#1f293a] rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <div id="active-session-title" class="text-sm font-extrabold text-white">UPPER 1</div>
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div id="active-session-title" class="text-sm font-extrabold text-white">UPPER 1</div>
+              <button id="rename-session-btn" type="button" title="Renommer la séance"
+                class="px-1.5 py-0.5 rounded-md text-[10px] text-slate-400 hover:text-white hover:bg-[#1a2232] transition">✎</button>
+              <button id="delete-session-btn" type="button" title="Supprimer la séance"
+                class="px-1.5 py-0.5 rounded-md text-[10px] text-slate-500 hover:text-red-300 hover:bg-red-950/50 transition">🗑</button>
+            </div>
+            <div id="session-rename-row" class="hidden mt-1.5 flex items-center gap-1.5">
+              <input id="session-rename-input" type="text" placeholder="Nom de la séance"
+                class="flex-1 min-w-0 bg-[#090c12] border border-blue-500 rounded-lg px-2.5 py-1 text-xs font-bold text-white outline-none" />
+              <button id="session-rename-save" type="button"
+                class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-[10px] font-bold text-white">OK</button>
+              <button id="session-rename-cancel" type="button"
+                class="px-2 py-1 rounded-lg bg-[#1a2232] text-[10px] font-semibold text-slate-300">Annuler</button>
+            </div>
             <div class="text-xs text-slate-400 mt-0.5 tabular-nums">
               <span id="session-sets-done" class="text-blue-400 font-semibold">0/0</span> séries validées
               <span class="mx-1.5 text-slate-600">•</span>
               Volume : <span id="session-volume" class="text-emerald-400 font-semibold">0 kg</span>
             </div>
           </div>
-          <div class="text-right">
+          <div class="text-right shrink-0">
             <label for="session-date-input" class="block text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-0.5">Date</label>
             <input id="session-date-input" type="date"
               class="bg-[#090c12] border border-[#1f293a] focus:border-blue-500 rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-200 outline-none" />
@@ -116,7 +136,6 @@
     <!-- ONGLET 2 : POIDS QUOTIDIEN                                -->
     <!-- ========================================================= -->
     <section id="tab-weight" class="hidden space-y-4">
-      <!-- Stats clés -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div class="bg-[#121722] border border-[#1f293a] rounded-2xl p-3">
           <div class="text-[11px] text-slate-400">Dernier poids</div>
@@ -136,7 +155,6 @@
         </div>
       </div>
 
-      <!-- Graphique SVG interactif -->
       <div class="bg-[#121722] border border-[#1f293a] rounded-2xl p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -150,7 +168,6 @@
         </div>
       </div>
 
-      <!-- Formulaire ajout pesée -->
       <form id="weight-form" class="bg-[#121722] border border-[#1f293a] rounded-2xl p-4 space-y-3">
         <h3 class="text-sm font-bold text-white">Ajouter une pesée</h3>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -176,7 +193,6 @@
         </button>
       </form>
 
-      <!-- Liste des pesées -->
       <div class="bg-[#121722] border border-[#1f293a] rounded-2xl overflow-hidden">
         <div class="px-4 py-2.5 border-b border-[#1f293a] flex items-center justify-between">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Historique des pesées</span>
@@ -190,7 +206,6 @@
     <!-- ONGLET 3 : HISTORIQUE & SAUVEGARDE                        -->
     <!-- ========================================================= -->
     <section id="tab-history" class="hidden space-y-4">
-      <!-- Bloc Export / Import JSON -->
       <div class="bg-[#121722] border border-[#1f293a] rounded-2xl p-4 space-y-3">
         <div>
           <h2 class="text-sm font-bold text-white">Sauvegarde &amp; Restauration (JSON)</h2>
@@ -208,15 +223,12 @@
         </div>
       </div>
 
-      <!-- Filtres par séance -->
       <div class="flex flex-wrap items-center gap-1.5" id="history-filters"></div>
-
-      <!-- Liste chronologique des séances -->
       <div id="history-list" class="space-y-3"></div>
     </section>
   </main>
 
-  <!-- Barre de navigation inférieure (mobile-first) -->
+  <!-- Barre de navigation inférieure -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#090c12]/95 backdrop-blur-md border-t border-[#1f293a]">
     <div class="max-w-2xl mx-auto grid grid-cols-3 p-1.5 gap-1">
       <button type="button" data-tab="workout" class="nav-btn py-2.5 rounded-xl text-xs font-bold transition bg-blue-600/15 text-blue-400">
@@ -237,8 +249,8 @@
     // =========================================================================
     const STORAGE_KEY = 'ul_tracker_clean_v2';
 
-    const PROGRAM = {
-      UPPER_1: {
+    const DEFAULT_SESSIONS = [
+      {
         id: 'UPPER_1',
         label: 'UPPER 1',
         exercises: [
@@ -250,7 +262,7 @@
           { id: 'u1_elev_marteau', name: 'Élévations Marteau', sets: 3, weight: 9, reps: 12, note: '' }
         ]
       },
-      LOWER_1: {
+      {
         id: 'LOWER_1',
         label: 'LOWER 1',
         exercises: [
@@ -263,7 +275,7 @@
           { id: 'l1_curl_poulie', name: 'Curl poulis', sets: 2, weight: 45, reps: 12, note: '' }
         ]
       },
-      UPPER_2: {
+      {
         id: 'UPPER_2',
         label: 'UPPER 2',
         exercises: [
@@ -275,7 +287,7 @@
           { id: 'u2_elev_lat', name: 'Élévation latérale', sets: 3, weight: 9, reps: 12, note: '' }
         ]
       },
-      LOWER_2: {
+      {
         id: 'LOWER_2',
         label: 'LOWER 2',
         exercises: [
@@ -288,7 +300,7 @@
           { id: 'l2_curl_corde', name: 'Curl poulis corde', sets: 2, weight: 45, reps: 12, note: '' }
         ]
       }
-    };
+    ];
 
     const INITIAL_WEIGHTS = [
       { date: '2026-11-29', weight: 65.6, note: '' },
@@ -315,7 +327,6 @@
       { date: '2026-12-26', weight: 68.1, note: '' }
     ];
 
-    // Date locale (évite le décalage UTC en France)
     function todayISO() {
       const now = new Date();
       const y = now.getFullYear();
@@ -333,50 +344,92 @@
         .replace(/'/g, '&#039;');
     }
 
-    function createDraft(sessionId) {
-      const tpl = PROGRAM[sessionId];
+    function createDraftFromExercises(exercises) {
       return {
         date: todayISO(),
         note: '',
-        exercises: tpl.exercises.map(ex => ({
+        exercises: exercises.map(ex => ({
           id: ex.id,
           name: ex.name,
-          note: ex.note,
-          sets: Array.from({ length: ex.sets }, () => ({
-            weight: ex.weight,
-            reps: ex.reps,
+          note: ex.note || '',
+          sets: Array.from({ length: ex.sets || 3 }, () => ({
+            weight: ex.weight ?? 20,
+            reps: ex.reps ?? 10,
             done: false
           }))
         }))
       };
     }
 
+    function makeDefaultSessions() {
+      return DEFAULT_SESSIONS.map(s => ({ id: s.id, label: s.label }));
+    }
+
+    function makeDefaultDrafts(sessions) {
+      const drafts = {};
+      sessions.forEach(s => {
+        const tpl = DEFAULT_SESSIONS.find(d => d.id === s.id);
+        drafts[s.id] = createDraftFromExercises(tpl ? tpl.exercises : [
+          { id: `${s.id.toLowerCase()}_ex_1`, name: 'Exercice 1', sets: 3, weight: 20, reps: 10, note: '' }
+        ]);
+      });
+      return drafts;
+    }
+
     function normalizeState(rawState) {
+      const defaultSessions = makeDefaultSessions();
       const fallback = {
+        sessions: defaultSessions,
         activeSession: 'UPPER_1',
         historyFilter: 'ALL',
-        drafts: {
-          UPPER_1: createDraft('UPPER_1'),
-          LOWER_1: createDraft('LOWER_1'),
-          UPPER_2: createDraft('UPPER_2'),
-          LOWER_2: createDraft('LOWER_2')
-        },
+        drafts: makeDefaultDrafts(defaultSessions),
         history: [],
         weights: INITIAL_WEIGHTS
       };
 
       if (!rawState || typeof rawState !== 'object') return fallback;
 
+      let sessions = Array.isArray(rawState.sessions) && rawState.sessions.length
+        ? rawState.sessions
+            .filter(s => s && s.id)
+            .map(s => ({ id: String(s.id), label: String(s.label || s.id) }))
+        : [];
+
+      if (!sessions.length) {
+        const draftKeys = rawState.drafts && typeof rawState.drafts === 'object' ? Object.keys(rawState.drafts) : [];
+        const mergedIds = [...new Set([...defaultSessions.map(s => s.id), ...draftKeys])];
+        sessions = mergedIds.map(id => {
+          const def = defaultSessions.find(d => d.id === id);
+          return { id, label: def ? def.label : id.replace(/_/g, ' ') };
+        });
+      }
+
       const drafts = {};
-      Object.keys(PROGRAM).forEach(sid => {
-        drafts[sid] = (rawState.drafts && rawState.drafts[sid] && Array.isArray(rawState.drafts[sid].exercises))
-          ? rawState.drafts[sid]
-          : createDraft(sid);
+      sessions.forEach(s => {
+        const rawDraft = rawState.drafts && rawState.drafts[s.id];
+        if (rawDraft && Array.isArray(rawDraft.exercises)) {
+          drafts[s.id] = {
+            date: rawDraft.date || todayISO(),
+            note: rawDraft.note || '',
+            exercises: rawDraft.exercises
+          };
+        } else {
+          const def = DEFAULT_SESSIONS.find(d => d.id === s.id);
+          drafts[s.id] = createDraftFromExercises(def ? def.exercises : [
+            { id: `${s.id.toLowerCase()}_ex_1`, name: 'Exercice 1', sets: 3, weight: 20, reps: 10, note: '' }
+          ]);
+        }
       });
 
+      const activeExists = sessions.some(s => s.id === rawState.activeSession);
+      const activeSession = activeExists ? rawState.activeSession : sessions[0].id;
+
+      const validFilter = rawState.historyFilter === 'ALL' || sessions.some(s => s.id === rawState.historyFilter);
+
       return {
-        activeSession: PROGRAM[rawState.activeSession] ? rawState.activeSession : 'UPPER_1',
-        historyFilter: rawState.historyFilter || 'ALL',
+        sessions,
+        activeSession,
+        historyFilter: validFilter ? rawState.historyFilter : 'ALL',
         drafts,
         history: Array.isArray(rawState.history) ? rawState.history : [],
         weights: Array.isArray(rawState.weights) ? rawState.weights : INITIAL_WEIGHTS
@@ -404,7 +457,10 @@
       }
     }
 
-    // États d'édition en direct
+    function getActiveSessionObj() {
+      return state.sessions.find(s => s.id === state.activeSession) || state.sessions[0];
+    }
+
     let editingNoteExId = null;
     let editingNameExId = null;
 
@@ -416,7 +472,7 @@
     }
 
     // =========================================================================
-    // 2. UTILITAIRES UI (TOAST, NAVIGATION, FORMAT)
+    // 2. UTILITAIRES UI
     // =========================================================================
     let toastTimer = null;
     function showToast(message) {
@@ -470,23 +526,23 @@
     });
 
     // =========================================================================
-    // 3. ONGLET SÉANCES (SAISIE RAPIDE + ÉDITION EXOS/SÉRIES/PLACEMENT)
+    // 3. ONGLET SÉANCES (MULTI-SÉANCES + RÉORDONNANCEMENT EXOS)
     // =========================================================================
     function renderSessionSelector() {
       const el = document.getElementById('session-selector');
-      el.innerHTML = Object.values(PROGRAM).map(tpl => {
-        const active = state.activeSession === tpl.id;
-        const count = (state.drafts[tpl.id] && state.drafts[tpl.id].exercises)
-          ? state.drafts[tpl.id].exercises.length
-          : tpl.exercises.length;
+      el.innerHTML = state.sessions.map(sess => {
+        const active = state.activeSession === sess.id;
+        const count = (state.drafts[sess.id] && state.drafts[sess.id].exercises)
+          ? state.drafts[sess.id].exercises.length
+          : 0;
         return `
-          <button type="button" data-sid="${tpl.id}"
+          <button type="button" data-sid="${escapeHtml(sess.id)}"
             class="session-tab px-3 py-2.5 rounded-2xl border text-center transition active:scale-95 ${
               active
                 ? 'bg-blue-600/20 border-blue-500 text-white shadow-sm'
                 : 'bg-[#121722] border-[#1f293a] text-slate-300 hover:bg-[#182030]'
             }">
-            <div class="text-xs font-extrabold tracking-wide">${tpl.label}</div>
+            <div class="text-xs font-extrabold tracking-wide truncate">${escapeHtml(sess.label)}</div>
             <div class="text-[10px] ${active ? 'text-blue-300' : 'text-slate-500'} mt-0.5">${count} exos</div>
           </button>
         `;
@@ -497,6 +553,7 @@
           state.activeSession = btn.dataset.sid;
           editingNoteExId = null;
           editingNameExId = null;
+          document.getElementById('session-rename-row').classList.add('hidden');
           saveState();
           renderWorkoutTab();
         });
@@ -521,11 +578,11 @@
 
     function renderWorkoutTab() {
       renderSessionSelector();
-      const sid = state.activeSession;
-      const tpl = PROGRAM[sid];
+      const sess = getActiveSessionObj();
+      const sid = sess.id;
       const draft = state.drafts[sid];
 
-      document.getElementById('active-session-title').textContent = tpl.label;
+      document.getElementById('active-session-title').textContent = sess.label;
       document.getElementById('session-date-input').value = draft.date || todayISO();
       document.getElementById('session-note-input').value = draft.note || '';
       updateDraftSummary();
@@ -534,6 +591,8 @@
       container.innerHTML = draft.exercises.map((ex, exIdx) => {
         const lastTwo = getLastTwoSessionsForExercise(sid, ex.id);
         const hasN1 = lastTwo.length > 0;
+        const isFirst = exIdx === 0;
+        const isLast = exIdx === draft.exercises.length - 1;
 
         const historyBoxHtml = `
           <div class="bg-[#0e131c] border border-[#1f293a] rounded-xl p-2.5 space-y-1.5">
@@ -608,12 +667,11 @@
                     <h3 class="text-sm font-extrabold text-white leading-snug">
                       <span class="text-blue-400 mr-1">${exIdx + 1}.</span>${escapeHtml(ex.name)}
                     </h3>
-                    <button type="button" data-exid="${ex.id}" title="Renommer l'exercice"
+                    <button type="button" data-exid="${escapeHtml(ex.id)}" title="Renommer l'exercice"
                       class="name-edit-trigger px-1.5 py-0.5 rounded-md text-[10px] text-slate-400 hover:text-white hover:bg-[#1a2232] transition">✎</button>
                   </div>
                 `}
 
-                <!-- Réglage / placement machine -->
                 <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                   ${editingNoteExId === ex.id ? `
                     <input type="text" data-ex="${exIdx}" value="${escapeHtml(ex.note || '')}"
@@ -624,14 +682,14 @@
                     <button type="button"
                       class="note-cancel-btn px-2 py-1 rounded-lg bg-[#1a2232] text-[10px] font-semibold text-slate-300 transition active:scale-95">Annuler</button>
                   ` : (ex.note && ex.note.trim() ? `
-                    <button type="button" data-exid="${ex.id}"
+                    <button type="button" data-exid="${escapeHtml(ex.id)}"
                       class="note-edit-trigger inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/25 transition active:scale-95"
                       title="Modifier le réglage">
                       <span>${escapeHtml(formatNoteBadge(ex.note))}</span>
                       <span class="text-[9px] opacity-75">✎</span>
                     </button>
                   ` : `
-                    <button type="button" data-exid="${ex.id}"
+                    <button type="button" data-exid="${escapeHtml(ex.id)}"
                       class="note-edit-trigger inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#090c12] hover:bg-[#1a2232] text-slate-400 hover:text-slate-200 border border-[#1f293a] transition active:scale-95">
                       + réglage
                     </button>
@@ -639,12 +697,14 @@
                 </div>
               </div>
 
-              <div class="flex items-center gap-1.5 shrink-0">
-                <span class="text-[11px] font-semibold text-slate-400 tabular-nums">${ex.sets.length} s.</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-ex="${exIdx}" data-dir="-1" ${isFirst ? 'disabled' : ''} title="Monter"
+                  class="move-ex-btn px-1.5 py-1 rounded-lg bg-[#090c12] border border-[#1f293a] text-[10px] font-bold ${isFirst ? 'text-slate-700 cursor-not-allowed' : 'text-slate-300 hover:bg-[#1a2232] active:scale-95'}">↑</button>
+                <button type="button" data-ex="${exIdx}" data-dir="1" ${isLast ? 'disabled' : ''} title="Descendre"
+                  class="move-ex-btn px-1.5 py-1 rounded-lg bg-[#090c12] border border-[#1f293a] text-[10px] font-bold ${isLast ? 'text-slate-700 cursor-not-allowed' : 'text-slate-300 hover:bg-[#1a2232] active:scale-95'}">↓</button>
+                <span class="text-[11px] font-semibold text-slate-400 tabular-nums ml-0.5">${ex.sets.length} s.</span>
                 <button type="button" data-ex="${exIdx}" title="Supprimer l'exercice"
-                  class="del-ex-btn px-1.5 py-1 rounded-lg bg-[#090c12] hover:bg-red-950/60 border border-[#1f293a] text-[10px] text-slate-500 hover:text-red-300 transition active:scale-95">
-                  🗑
-                </button>
+                  class="del-ex-btn px-1.5 py-1 rounded-lg bg-[#090c12] hover:bg-red-950/60 border border-[#1f293a] text-[10px] text-slate-500 hover:text-red-300 transition active:scale-95">🗑</button>
               </div>
             </div>
 
@@ -706,7 +766,21 @@
         });
       });
 
-      // Ajouter une série
+      // Monter / descendre un exercice
+      document.querySelectorAll('.move-ex-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.ex);
+          const dir = Number(btn.dataset.dir);
+          const target = idx + dir;
+          if (target < 0 || target >= draft.exercises.length) return;
+          const [moved] = draft.exercises.splice(idx, 1);
+          draft.exercises.splice(target, 0, moved);
+          saveState();
+          renderWorkoutTab();
+          showToast(dir < 0 ? 'Exercice monté' : 'Exercice descendu');
+        });
+      });
+
       document.querySelectorAll('.add-set-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const ex = draft.exercises[Number(btn.dataset.ex)];
@@ -717,7 +791,6 @@
         });
       });
 
-      // Supprimer une série
       document.querySelectorAll('.del-set-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const ex = draft.exercises[Number(btn.dataset.ex)];
@@ -731,7 +804,6 @@
         });
       });
 
-      // Supprimer un exercice
       document.querySelectorAll('.del-ex-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const exIdx = Number(btn.dataset.ex);
@@ -747,25 +819,19 @@
         });
       });
 
-      // Copier N-1
       document.querySelectorAll('.copy-n1-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const exIdx = Number(btn.dataset.ex);
           const ex = draft.exercises[exIdx];
           const lastTwo = getLastTwoSessionsForExercise(sid, ex.id);
           if (!lastTwo.length) return;
-          ex.sets = lastTwo[0].sets.map(s => ({
-            weight: s.weight,
-            reps: s.reps,
-            done: false
-          }));
+          ex.sets = lastTwo[0].sets.map(s => ({ weight: s.weight, reps: s.reps, done: false }));
           saveState();
           renderWorkoutTab();
           showToast(`${ex.name} : N-1 copié`);
         });
       });
 
-      // Édition du nom de l'exercice
       document.querySelectorAll('.name-edit-trigger').forEach(btn => {
         btn.addEventListener('click', () => {
           editingNameExId = btn.dataset.exid;
@@ -814,7 +880,6 @@
         });
       });
 
-      // Édition du réglage/placement machine
       document.querySelectorAll('.note-edit-trigger').forEach(btn => {
         btn.addEventListener('click', () => {
           editingNoteExId = btn.dataset.exid;
@@ -862,7 +927,81 @@
       });
     }
 
-    // Ajouter un nouvel exercice dans la séance active
+    // Ajouter une nouvelle séance (ex: UPPER 3, LOWER 3, RAPPEL...)
+    document.getElementById('add-session-btn').addEventListener('click', () => {
+      const name = prompt('Nom de la nouvelle séance (ex: UPPER 3, PUSH, RAPPEL) :');
+      const clean = (name || '').trim();
+      if (!clean) return;
+
+      const baseSlug = clean.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'SESSION';
+      let id = baseSlug;
+      if (state.sessions.some(s => s.id === id)) {
+        id = `${baseSlug}_${Date.now().toString().slice(-4)}`;
+      }
+
+      state.sessions.push({ id, label: clean });
+      state.drafts[id] = createDraftFromExercises([
+        { id: `${id.toLowerCase()}_ex_1`, name: 'Exercice 1', sets: 3, weight: 20, reps: 10, note: '' }
+      ]);
+      state.activeSession = id;
+      editingNoteExId = null;
+      editingNameExId = null;
+      saveState();
+      renderWorkoutTab();
+      showToast(`Séance "${clean}" ajoutée`);
+    });
+
+    // Renommer la séance active
+    document.getElementById('rename-session-btn').addEventListener('click', () => {
+      const sess = getActiveSessionObj();
+      const row = document.getElementById('session-rename-row');
+      const input = document.getElementById('session-rename-input');
+      row.classList.remove('hidden');
+      input.value = sess.label;
+      input.focus();
+      input.select();
+    });
+
+    function commitSessionRename() {
+      const sess = getActiveSessionObj();
+      const input = document.getElementById('session-rename-input');
+      const clean = input.value.trim();
+      if (clean) {
+        sess.label = clean;
+        saveState();
+        renderWorkoutTab();
+        showToast('Séance renommée');
+      }
+      document.getElementById('session-rename-row').classList.add('hidden');
+    }
+
+    document.getElementById('session-rename-save').addEventListener('click', commitSessionRename);
+    document.getElementById('session-rename-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); commitSessionRename(); }
+      if (e.key === 'Escape') document.getElementById('session-rename-row').classList.add('hidden');
+    });
+    document.getElementById('session-rename-cancel').addEventListener('click', () => {
+      document.getElementById('session-rename-row').classList.add('hidden');
+    });
+
+    // Supprimer la séance active
+    document.getElementById('delete-session-btn').addEventListener('click', () => {
+      if (state.sessions.length <= 1) {
+        showToast('Garde au moins 1 séance');
+        return;
+      }
+      const sess = getActiveSessionObj();
+      if (!confirm(`Supprimer l'onglet "${sess.label}" ? (L'historique déjà enregistré reste conservé.)`)) return;
+      state.sessions = state.sessions.filter(s => s.id !== sess.id);
+      delete state.drafts[sess.id];
+      state.activeSession = state.sessions[0].id;
+      if (state.historyFilter === sess.id) state.historyFilter = 'ALL';
+      saveState();
+      renderWorkoutTab();
+      showToast(`Séance "${sess.label}" supprimée`);
+    });
+
+    // Ajouter un exercice
     document.getElementById('add-exercise-btn').addEventListener('click', () => {
       const sid = state.activeSession;
       const draft = state.drafts[sid];
@@ -898,8 +1037,8 @@
     });
 
     document.getElementById('save-session-btn').addEventListener('click', () => {
-      const sid = state.activeSession;
-      const tpl = PROGRAM[sid];
+      const sess = getActiveSessionObj();
+      const sid = sess.id;
       const draft = state.drafts[sid];
       const recordDate = draft.date || todayISO();
 
@@ -913,7 +1052,7 @@
       const entry = {
         id: Date.now(),
         sessionId: sid,
-        label: tpl.label,
+        label: sess.label,
         date: recordDate,
         note: draft.note || '',
         volume: Math.round(volume),
@@ -929,11 +1068,11 @@
       draft.note = '';
       saveState();
       renderWorkoutTab();
-      showToast(`${tpl.label} enregistrée dans l'historique !`);
+      showToast(`${sess.label} enregistrée dans l'historique !`);
     });
 
     // =========================================================================
-    // 4. ONGLET POIDS QUOTIDIEN (GRAPHIQUE SVG INTERACTIF + STATS)
+    // 4. ONGLET POIDS QUOTIDIEN
     // =========================================================================
     function renderWeightTab() {
       const sorted = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
@@ -1075,22 +1214,19 @@
     function renderHistoryTab() {
       const filters = [
         { id: 'ALL', label: 'Toutes' },
-        { id: 'UPPER_1', label: 'Upper 1' },
-        { id: 'LOWER_1', label: 'Lower 1' },
-        { id: 'UPPER_2', label: 'Upper 2' },
-        { id: 'LOWER_2', label: 'Lower 2' }
+        ...state.sessions.map(s => ({ id: s.id, label: s.label }))
       ];
 
       const fEl = document.getElementById('history-filters');
       fEl.innerHTML = filters.map(f => {
         const active = state.historyFilter === f.id;
         return `
-          <button type="button" data-filter="${f.id}"
+          <button type="button" data-filter="${escapeHtml(f.id)}"
             class="hist-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
               active
                 ? 'bg-blue-600/20 border-blue-500 text-blue-300'
                 : 'bg-[#121722] border-[#1f293a] text-slate-400 hover:text-white'
-            }">${f.label}</button>
+            }">${escapeHtml(f.label)}</button>
         `;
       }).join('');
 
@@ -1194,9 +1330,15 @@
           });
           state.weights = Array.from(weightMap.values()).sort((a, b) => a.date.localeCompare(b.date));
 
-          if (parsed.drafts && state.history.length === addedSessions) {
-            state = normalizeState({ ...state, drafts: parsed.drafts });
-          }
+          const mergedSessions = Array.isArray(parsed.sessions) && parsed.sessions.length
+            ? parsed.sessions
+            : state.sessions;
+          const mergedDrafts = { ...state.drafts, ...(parsed.drafts || {}) };
+          state = normalizeState({
+            ...state,
+            sessions: mergedSessions,
+            drafts: mergedDrafts
+          });
 
           saveState();
           renderWorkoutTab();
@@ -1223,3 +1365,8 @@
   </script>
 </body>
 </html>
+'''
+
+with open("index-v4.html", "w", encoding="utf-8") as f:
+    f.write(html_code)
+print("index-v4.html generated successfully")
